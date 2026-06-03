@@ -1,0 +1,30 @@
+# Virtual environments
+.venv/
+venv/
+env/
+
+# Python bytecode and caches
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# Environment files containing keys/secrets
+.env
+.env.*
+
+# Agent configurations and telemetry logs
+.agents/
+.gemini/
+*.webm
+
+# Application database artifacts and output data
+*.db
+safety_audit.db
+output/
+temp_test_output/
+
+# Editor and OS metadata
+.vscode/
+.idea/
+Thumbs.db
+.DS_Store
