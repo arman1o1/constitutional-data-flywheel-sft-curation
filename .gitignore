@@ -2,11 +2,20 @@
 .venv/
 venv/
 env/
+ENV/
 
-# Python bytecode and caches
+# Python bytecode, build, and tool caches
 __pycache__/
-*.pyc
+*.py[cod]
+*$py.class
+*.egg-info/
+dist/
+build/
 .pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.coverage
+htmlcov/
 
 # Environment files containing keys/secrets
 .env
