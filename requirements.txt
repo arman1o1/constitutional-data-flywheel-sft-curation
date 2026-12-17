@@ -1,8 +1,0 @@
-streamlit
-pandas
-plotly
-openai
-tqdm
-transformers
-torch
-huggingface_hub

@@ -1,56 +1,71 @@
 # Constitutional Data Flywheel for SFT Curation
 
-An end-to-end data curation pipeline and interactive dashboard implementing Constitutional AI concepts. It generates multi-perspective solution paths (Chain-of-Thought, Verification-Enforced, and Alternative methods) for mathematical problems, evaluates them using a set of constitutional scoring rules (Accuracy, Completeness, Verification, and Novelty), filters for correctness, and outputs high-quality Supervised Fine-Tuning (SFT) datasets formatted for Hugging Face training.
+[![CI](https://github.com/arman1o1/constitutional-data-flywheel-sft-curation/actions/workflows/ci.yml/badge.svg)](https://github.com/arman1o1/constitutional-data-flywheel-sft-curation/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+[![Python 3.10+](https://img.shields.io/badge/Python-3.10%2B-blue.svg)](pyproject.toml)
+
+An end-to-end data curation pipeline and interactive dashboard implementing Constitutional AI concepts. It generates multi-perspective solution paths (Chain-of-Thought, Verification-Enforced, and Alternative methods) for math problems, evaluates them against four constitutional principles (Accuracy, Completeness, Verification, and Novelty), filters for mathematical correctness, and exports high-quality Supervised Fine-Tuning (SFT) datasets in chat JSONL format.
 
 ## Project Structure
 
-* `app.py`: Streamlit-based interactive simulator and batch curation dashboard.
-* `requirements.txt`: Python package dependencies.
-* `src/`: Core pipeline codebase.
-  * `src/generator.py`: Unified LLM client supporting local Transformers, OpenAI API, Ollama API, and a fallback mock client, plus a multi-view generation coordinator.
-  * `src/evaluator.py`: Constitutional evaluator checking solutions against accuracy, completeness, verification, and novelty principles using LLM-as-a-judge or rule-based heuristics.
-  * `src/flywheel.py`: Orchestrator that runs the batch generation, scoring, correctness-filtering, scoring-based selection, and SFT format export.
-  * `src/utils.py`: Helpers for dataset loading, mathematical extraction, and JSON file saving.
-* `tests/`: Automated unit tests.
-  * `tests/test_flywheel.py`: Unit tests validating numerical answer extraction, correctness verification, completeness, and flywheel pipelines.
-
-## Setup and Installation
-
-Create and activate a Python virtual environment:
-
-```bash
-python -m venv .venv
+```text
+constitutional-data-flywheel-sft-curation/
+├── .github/workflows/ci.yml              # Ruff lint/format + pytest matrix (Python 3.10-3.12)
+├── app.py                                # Streamlit interactive simulator & batch dashboard
+├── src/constitutional_flywheel/
+│   ├── __init__.py                       # Public package exports
+│   ├── cli.py                            # Headless batch curation CLI (flywheel-curate)
+│   ├── evaluator.py                      # Constitutional scoring (Accuracy, Completeness, Verification, Novelty)
+│   ├── flywheel.py                       # Batch orchestrator, correctness filter, top-N% selection & SFT export
+│   ├── generator.py                      # Unified LLM client (mock, OpenAI, Ollama, Transformers) & MultiViewGenerator
+│   ├── ui_styles.py                      # Streamlit CSS theme definitions
+│   └── utils.py                          # Math answer extraction, dataset loading & JSON helpers
+├── tests/                                # CPU-only pytest suite (zero external API/model calls)
+├── LICENSE                               # MIT License
+└── pyproject.toml                        # Package metadata, optional extras & CLI entrypoints
 ```
 
-Activate the virtual environment:
+## Installation
 
-* On Windows:
-  ```bash
-  .venv\Scripts\activate
-  ```
-* On macOS/Linux:
-  ```bash
-  source .venv/bin/activate
-  ```
-
-Install dependencies:
+The core curation pipeline, evaluator, and mock/HTTP backends have zero external runtime dependencies.
 
 ```bash
-pip install -r requirements.txt
+# Core package + dev/test tools
+pip install -e ".[dev]"
+
+# Interactive Streamlit dashboard
+pip install -e ".[ui]"
+
+# Local Hugging Face Transformers & GSM8K dataset support
+pip install -e ".[llm]"
 ```
 
-## Running the Application
+## Usage
 
-Start the Streamlit application:
+### Headless Batch CLI
+
+Run the curation flywheel directly from the terminal (supports `mock`, `openai`, `ollama`, and `transformers` backends):
+
+```bash
+flywheel-curate --backend mock --limit 5 --top-n-percent 0.8 --output-dir output
+```
+
+Set `FLYWHEEL_DATASET_PATH` or pass `--dataset-path path/to/problems.jsonl` to curate a custom JSONL dataset.
+
+### Interactive Streamlit Dashboard
 
 ```bash
 streamlit run app.py
 ```
 
-## Testing
-
-Run the automated unit tests with:
+## Development & Testing
 
 ```bash
-python -m unittest discover -s tests
+ruff check src tests app.py
+ruff format --check src tests app.py
+pytest -v
 ```
+
+## License
+
+MIT License. See [LICENSE](LICENSE) for details.
